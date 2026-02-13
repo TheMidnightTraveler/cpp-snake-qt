@@ -91,6 +91,9 @@ BrickGame v2.0 ni amalga oshiring:
 - Dastur kutubxonasi kodi src/brick_game/snake papkasida joylashgan bo'lishi kerak.
 - Dastur interfeysiga ega kod src/gui/desktop papkasida joylashgan bo'lishi kerak.
 - Kod yozishda Google Style-ga amal qiling.
+- Kod yozishda C++ ning RAII kabi idiomalaridan foydalanish tavsiya etiladi. 
+"Funksiyadan bitta chiqish" qoidasi (single return), C loyihalarida muhim bo'lgan, 
+C++ da destruktorlar orqali resurslarning avtomatik boshqarilishi tufayli majburiy emas.
 - Sinflar `s21` nomli maydoni ichida amalga oshirilishi kerak
 - O'yin mantig'ini amalga oshiradigan kutubxona unit testlar bilan qamrab olinishi kerak. KA holati va o'tishlarini tekshirishga alohida e'tibor bering. Testlar uchun GTest kutubxonasidan foydalaning. Kutubxonaning testlar bilan qamrab olinishi kamida 80 foizni tashkil qilishi kerak.
 - Dastur GNU dasturlari uchun standart maqsadlar to'plamiga ega Makefile yordamida tuzilishi kerak: all, install, uninstall, clean, dvi, dist, test. O'rnatish boshqa har qanday boshqa ixtiyoriy katalogda amalga oshirilishi kerak.

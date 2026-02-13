@@ -91,6 +91,7 @@ Implement BrickGame v2.0:
 - The program library code must be in the `src/brick_game/snake` folder.
 - The program interface code must be in the `src/gui/desktop` folder.
 - Follow Google Style when writing code.
+- When writing code, use C++ idioms like RAII. The "single exit point" rule (single return), required in C projects, is not mandatory in C++ thanks to automatic resource management through destructors.
 - Classes must be implemented within the `s21` namespace.
 - The library that implements the game logic must be covered by unit tests. 
 - Pay special attention to checking FMS states and transitions. Use the GTest library for testing. The coverage of the library with tests must be at least 80 percent.
