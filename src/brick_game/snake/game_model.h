@@ -1,6 +1,7 @@
 #ifndef GAME_MODEL_H
 #define GAME_MODEL_H
 
+#include <chrono>
 #include <random>
 
 #include "../include/game_types.h"
@@ -33,8 +34,12 @@ class GameModel {
   int level_;
   int speed_;
   int high_score_;
+  Direction desired_direction_;
+
+  bool won_;
 
   bool sped_up_;
+  std::chrono::steady_clock::time_point last_tick_;
 
   std::mt19937 rng_;
 
@@ -46,13 +51,16 @@ class GameModel {
 
   const TileType& get_tile_type(const Coordinate&);
 
-  const Direction ActionToDirection(const UserAction_t& action);
+  Direction ActionToDirection(const UserAction_t& action);
 
+  static constexpr const std::string kSaveFile = "snake_save.txt";
   void SaveHighScore();
   void LoadHighScore();
 
   void Restart();
   void ClearField();
+
+  int GetTickInterval();
 };
 }  // namespace s21
 

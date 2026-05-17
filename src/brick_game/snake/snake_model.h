@@ -29,7 +29,7 @@ class SnakeModel {
 
   Coordinate Move();
   void EatApple();
-  const Coordinate& GetNextHeadPos();
+  Coordinate GetNextHeadPos();
   void set_direction(Direction new_dir);
   const Direction& get_direction() { return direction_; }
   const std::deque<Coordinate>& get_body() { return body_; }

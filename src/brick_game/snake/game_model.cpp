@@ -4,12 +4,15 @@
 #include <vector>
 
 s21::GameModel::GameModel()
-    : rng_(std::random_device{}()),
-      state_(FSM::kStart),
+    : state_(FSM::kStart),
       score_(0),
       level_(0),
       speed_(0),
-      high_score_(0) {
+      high_score_(0),
+      desired_direction_(Direction::Up),
+      won_(false),
+      sped_up_(false),
+      rng_(std::random_device{}()) {
   game_info_.next = nullptr;
   game_info_.field = new int*[kFieldWidth];
   for (int x = 0; x < kFieldWidth; x++) {
@@ -18,12 +21,12 @@ s21::GameModel::GameModel()
 
   ClearField();
 
-  sped_up_ = false;
-
   LoadHighScore();
 
   SpawnSnake();
   SpawnApple();
+
+  last_tick_ = std::chrono::steady_clock::now();
 }
 
 s21::GameModel::~GameModel() {
@@ -35,9 +38,17 @@ s21::GameModel::~GameModel() {
 }
 
 void s21::GameModel::Tick() {
+  auto tick = std::chrono::steady_clock::now();
+  auto elapsed =
+      std::chrono::duration_cast<std::chrono::milliseconds>(tick - last_tick_)
+          .count();
+  if (elapsed < GetTickInterval()) return;
+  last_tick_ = tick;
+
   if (state_ != FSM::kMoving) return;
 
-  const Coordinate& next_head_pos = snake_.GetNextHeadPos();
+  snake_.set_direction(desired_direction_);
+  Coordinate next_head_pos = snake_.GetNextHeadPos();
   if (IsSnakeCollided(next_head_pos)) {
     state_ = FSM::kGameOver;
     return;
@@ -58,7 +69,7 @@ void s21::GameModel::Tick() {
       speed_++;
     }
 
-    if (snake_.get_body().size() >= 200) {
+    if (snake_.get_body().size() >= kFieldHeight * kFieldWidth) {
       state_ = FSM::kGameOver;
       return;
     }
@@ -70,11 +81,15 @@ void s21::GameModel::Tick() {
   }
 
   field_[next_head_pos.x][next_head_pos.y] = TileType::kSnake;
+  if (sped_up_) {
+    sped_up_ = false;
+    speed_ -= 5;
+  }
 }
 
 void s21::GameModel::SpawnSnake() {
   const std::deque<Coordinate>& snake_body = snake_.get_body();
-  for (int i = 0; i < snake_body.size(); i++) {
+  for (size_t i = 0; i < snake_body.size(); i++) {
     field_[snake_body[i].x][snake_body[i].y] = TileType::kSnake;
   }
 }
@@ -111,7 +126,10 @@ const GameInfo_t& s21::GameModel::ToGameInfo() {
     }
   }
 
-  game_info_.pause = state_ == FSM::kPaused;
+  game_info_.pause = state_ == FSM::kPaused             ? 1
+                     : state_ == FSM::kGameOver && won_ ? 3
+                     : state_ == FSM::kGameOver         ? 2
+                                                        : 0;
   game_info_.score = score_;
   game_info_.high_score = high_score_;
   game_info_.level = level_;
@@ -138,21 +156,18 @@ void s21::GameModel::UserInput(UserAction_t action, bool hold) {
         state_ = FSM::kPaused;
       }
       break;
-    case Terminate:
-      // TODO: Call terminate function
-      break;
     case Left:
     case Right:
     case Up:
     case Down:
       if (state_ == FSM::kMoving) {
-        snake_.set_direction(ActionToDirection(action));
+        desired_direction_ = ActionToDirection(action);
       }
       break;
     case Action:
       if (!sped_up_ && hold) {
         sped_up_ = true;
-        speed_++;
+        speed_ += 5;
       }
       break;
     default:
@@ -161,7 +176,7 @@ void s21::GameModel::UserInput(UserAction_t action, bool hold) {
 
   if (sped_up_ && action != Action) {
     sped_up_ = false;
-    speed_--;
+    speed_ -= 5;
   }
 }
 
@@ -174,8 +189,7 @@ const s21::TileType& s21::GameModel::get_tile_type(const Coordinate& pos) {
   return field_[pos.x][pos.y];
 }
 
-const s21::Direction s21::GameModel::ActionToDirection(
-    const UserAction_t& action) {
+s21::Direction s21::GameModel::ActionToDirection(const UserAction_t& action) {
   switch (action) {
     case Left:
       return Direction::Left;
@@ -191,13 +205,13 @@ const s21::Direction s21::GameModel::ActionToDirection(
 }
 
 void s21::GameModel::SaveHighScore() {
-  std::ofstream save_file("save.txt");
+  std::ofstream save_file(kSaveFile);
 
   save_file << high_score_;
 }
 
 void s21::GameModel::LoadHighScore() {
-  std::ifstream save_file("save.txt");
+  std::ifstream save_file(kSaveFile);
 
   save_file >> high_score_;
 }
@@ -210,6 +224,7 @@ void s21::GameModel::Restart() {
   level_ = 0;
   speed_ = 0;
   sped_up_ = false;
+  won_ = false;
 
   SpawnApple();
   SpawnSnake();
@@ -221,4 +236,8 @@ void s21::GameModel::ClearField() {
       field_[x][y] = TileType::kEmpty;
     }
   }
+}
+
+int s21::GameModel::GetTickInterval() {
+  return std::max(100, 500 - speed_ * 40);
 }

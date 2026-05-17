@@ -8,8 +8,10 @@ s21::SnakeController& GetController() {
 }
 }  // namespace
 
+extern "C" {
 void userInput(UserAction_t action, bool hold) {
   GetController().UserInput(action, hold);
 }
 
 GameInfo_t updateCurrentState() { return GetController().UpdateCurrentState(); }
+}

@@ -20,7 +20,7 @@ Coordinate s21::SnakeModel::Move() {
 
 void s21::SnakeModel::EatApple() { body_.push_front(GetNextHeadPos()); }
 
-const Coordinate& s21::SnakeModel::GetNextHeadPos() {
+Coordinate s21::SnakeModel::GetNextHeadPos() {
   return body_.front() + kDirDelta[static_cast<int>(direction_)];
 }
 
