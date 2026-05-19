@@ -7,6 +7,8 @@
 #include "../include/game_types.h"
 #include "snake_model.h"
 
+class GameModelTest;
+
 namespace s21 {
 
 enum class FSM { kStart, kMoving, kGameOver, kPaused };
@@ -22,9 +24,25 @@ class GameModel {
   const GameInfo_t& ToGameInfo();
   void UserInput(UserAction_t action, bool hold);
 
+  FSM state() const { return state_; }
+
  private:
   static constexpr int kFieldWidth = 10;
   static constexpr int kFieldHeight = 20;
+
+  static constexpr int kMaxSnakeLength = 200;
+  static constexpr int kPointsPerLevel = 5;
+  static constexpr int kMaxLevel = 10;
+  static constexpr int kSpeedBoost = 5;
+
+  static constexpr int kBaseTickIntervalMs = 500;
+  static constexpr int kMinTickIntervalMs = 100;
+  static constexpr int kTickIntervalStepMs = 40;
+
+  static constexpr int kPausePaused = 1;
+  static constexpr int kPauseGameOver = 2;
+  static constexpr int kPauseWin = 3;
+
 
   SnakeModel snake_;
   TileType field_[kFieldWidth][kFieldHeight];
@@ -61,7 +79,9 @@ class GameModel {
   void ClearField();
 
   int GetTickInterval();
+
+  friend class ::GameModelTest;
 };
 }  // namespace s21
 
-#endif  // GAME_MODEL_H
+#endif // GAME_MODEL_H

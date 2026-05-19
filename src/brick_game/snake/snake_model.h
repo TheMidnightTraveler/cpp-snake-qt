@@ -21,6 +21,7 @@ class SnakeModel {
   };
 
   static constexpr Coordinate kStartPos = {5, 10};
+  static constexpr int kInitialLength = 4;
 
  public:
   SnakeModel();
@@ -31,8 +32,8 @@ class SnakeModel {
   void EatApple();
   Coordinate GetNextHeadPos();
   void set_direction(Direction new_dir);
-  const Direction& get_direction() { return direction_; }
-  const std::deque<Coordinate>& get_body() { return body_; }
+  const Direction& direction() const { return direction_; }
+  const std::deque<Coordinate>& body() { return body_; }
   void Reset();
 };
 }  // namespace s21

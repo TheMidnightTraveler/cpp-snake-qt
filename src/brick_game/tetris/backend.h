@@ -86,7 +86,7 @@ typedef struct {
   GameInfo_t game_info;          /**< Данные, которые передаются фронтенду */
   CurrentTetromino_t cur_tetro;  /**< Данные о управляемом тетрамино */
   TetrominoSequence_t tetro_seq; /**< Данные о последующих тетрамино */
-  clock_t prev_tick; /**< Время с момента последнего смещения тетрамино */
+  double prev_tick;  /**< Время с момента последнего смещения тетрамино */
   FSM_t state;       /**< Текущее состояние конечного автомата состояний */
   double tick_time;  /**< Время, через которое будет происходить смещение */
 } AllGameInfo_t;

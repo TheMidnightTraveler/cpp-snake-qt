@@ -1,8 +1,16 @@
+#define _POSIX_C_SOURCE 199309L
+
 #include "backend.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+
+static double wall_time() {
+  struct timespec ts;
+  clock_gettime(CLOCK_MONOTONIC, &ts);
+  return ts.tv_sec + ts.tv_nsec / 1e9;
+}
 
 AllGameInfo_t* init_all_game_info() {
   AllGameInfo_t* agi = (AllGameInfo_t*)calloc(1, sizeof(AllGameInfo_t));
@@ -21,7 +29,7 @@ AllGameInfo_t* init_all_game_info() {
     agi->game_info = gi;
     agi->cur_tetro = curr_tetro;
     agi->tetro_seq = next_tetrominoes;
-    agi->prev_tick = clock();
+    agi->prev_tick = wall_time();
     agi->state = START;
     agi->tick_time = 1;
   } else {
@@ -153,8 +161,8 @@ AllGameInfo_t* get_all_game_info(bool reset) {
 }
 
 void shift(AllGameInfo_t* agi) {
-  clock_t curr_tick = clock();
-  if ((double)(curr_tick - agi->prev_tick) / CLOCKS_PER_SEC >= agi->tick_time) {
+  double curr_tick = wall_time();
+  if (curr_tick - agi->prev_tick >= agi->tick_time) {
     agi->state = SHIFTING;
     tetro_field_action(agi, REMOVE);
     ++agi->cur_tetro.y;
@@ -243,7 +251,7 @@ void spawn(AllGameInfo_t* agi) {
     free_tetromino(next_tetro);
 
     agi->state = MOVING;
-    agi->prev_tick = clock();
+    agi->prev_tick = wall_time();
   }
 }
 
@@ -285,7 +293,7 @@ void start_new_game(AllGameInfo_t* agi) {
 void pause_toggle(AllGameInfo_t* agi) {
   agi->state = agi->state == PAUSED ? MOVING : PAUSED;
   agi->game_info.pause = agi->state == PAUSED;
-  agi->prev_tick = clock();
+  agi->prev_tick = wall_time();
 }
 
 void rotate(AllGameInfo_t* agi) {
