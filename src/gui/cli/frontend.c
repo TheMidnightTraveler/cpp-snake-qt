@@ -53,6 +53,7 @@ void print_ui(WINDOW** buf, GameInfo_t* game_info) {
 void draw_stats(WINDOW** buf, const GameInfo_t* game_info) {
   draw_max(*buf, game_info);
   draw_current(*buf, game_info);
+  draw_speed(*buf, game_info);
   draw_level(*buf, game_info);
   draw_next(*buf, game_info);
 }
@@ -75,6 +76,16 @@ void draw_current(WINDOW* win, const GameInfo_t* gi) {
   wprint_rectangle(win, &top_left, &bottom_right);
 
   fill_stat_field(win, gi->score, 7);
+}
+
+void draw_speed(WINDOW* win, const GameInfo_t* gi) {
+  mvwaddstr(win, 9, GAME_FIELD_WIDTH + 1, "Speed");
+
+  Point_t top_left = {.x = GAME_FIELD_WIDTH + 7, .y = 10};
+  Point_t bottom_right = {.x = GAME_FIELD_WIDTH + 14, .y = 12};
+  wprint_rectangle(win, &top_left, &bottom_right);
+
+  fill_stat_field(win, gi->speed, 11);
 }
 
 void draw_level(WINDOW* win, const GameInfo_t* gi) {

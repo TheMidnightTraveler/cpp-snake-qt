@@ -65,6 +65,11 @@ void draw_current(WINDOW* win, const GameInfo_t* gi);
 void draw_level(WINDOW* win, const GameInfo_t* gi);
 
 /**
+ * @brief Отрисовывает текущую скорость
+ */
+void draw_speed(WINDOW* win, const GameInfo_t* gi);
+
+/**
  * @brief Отрисовывает следующее тетрамино
  */
 void draw_next(WINDOW* win, const GameInfo_t* gi);
