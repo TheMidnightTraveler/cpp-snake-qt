@@ -8,7 +8,7 @@ GameWidget::GameWidget(QWidget* parent) : QWidget(parent) {
   setFixedSize(10 * 30, 20 * 30);
 }
 
-void GameWidget::paintEvent(QPaintEvent* event) {
+void GameWidget::paintEvent(QPaintEvent*) {
   if (!game_info_.field) return;
   QPainter painter(this);
   painter.setBrush(Qt::black);
